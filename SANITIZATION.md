@@ -14,13 +14,13 @@
 3. **Generated deliverables** were excluded: `docx/`, `spreadsheets/`, and `CPREC_Nepal_AI_Team_Package.zip`.
 4. **Local dashboard backups** matching `CPREC_AI_Ops_Backup_*.json` are ignored.
 5. **Credentials, tokens, private keys, and environment files** are ignored by `.gitignore`.
-6. No real beneficiary, child, survivor, health, consent, or incident data was included. Templates contain placeholders only.
+6. No real beneficiary, child, survivor, health, consent, or incident data was included. No separate template directory is included in this checkout.
 
 ## What was retained
 
 - The full operating playbook and governance policy.
-- Ten agent system prompts and the machine-readable prompt set.
-- Markdown templates with placeholders.
+- Ten agent prompts in the machine-readable `agent_prompts.json` set and the agent charter document.
+- Workflow guidance in the core Markdown documents; separate prompt and template directories are not included in this checkout.
 - The standalone dashboard and its source/builder.
 - Public-source citations in `00_START_HERE.md` and `06_EXTERNAL_CONTEXT.md`, clearly marked as unverified third-party context.
 - A blank `07_ORGANIZATION_FACTS.md` source-of-truth template.
@@ -35,7 +35,7 @@ python3 verify_sanitized.py
 
 The script fails if it finds private Google links, common token formats, AWS-style keys, private-key headers, or email addresses in tracked text files.
 
-`.github/workflows/verify.yml` runs the same check automatically on pushes and pull requests targeting `main`.
+No GitHub Actions workflow is currently included; run the check locally before pushing.
 
 ## Manual checks before pushing
 

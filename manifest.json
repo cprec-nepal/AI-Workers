@@ -18,29 +18,10 @@
       "06_EXTERNAL_CONTEXT.md",
       "07_ORGANIZATION_FACTS.md"
     ],
-    "markdown_templates": [
-      "TEMPLATE_01_Daily_Field_Report.md",
-      "TEMPLATE_02_Weekly_Situation_Report.md",
-      "TEMPLATE_03_Program_Project_Brief.md",
-      "TEMPLATE_04_Donor_Partner_Brief.md",
-      "TEMPLATE_05_Content_Approval_Pack.md",
-      "TEMPLATE_06_Incident_Escalation_Notice.md",
-      "TEMPLATE_07_Meeting_Decision_Log.md",
-      "TEMPLATE_08_Evidence_Claims_Register.md",
-      "TEMPLATE_09_Risk_Register.md",
-      "TEMPLATE_10_Agent_Output_Record.md"
-    ],
-    "agent_prompt_files": [
-      "A1_Chief_of_Staff.txt",
-      "A2_Field_Liaison.txt",
-      "A3_Program_Project_Manager.txt",
-      "A4_MEL_Data_Quality.txt",
-      "A5_Research_Policy.txt",
-      "A6_Communications_Community.txt",
-      "A7_Partnerships_Grants_Donors.txt",
-      "A8_Finance_Administration.txt",
-      "A9_Safeguarding_Risk_Compliance.txt",
-      "A10_Knowledge_Quality_Gate.txt"
+    "markdown_templates": [],
+    "agent_prompt_files": [],
+    "machine_readable_prompts": [
+      "agent_prompts.json"
     ],
     "dashboard": [
       "index.html",
@@ -56,10 +37,7 @@
       "PUSH_COMMANDS.md",
       ".gitignore"
     ],
-    "github_automation": [
-      ".github/workflows/verify.yml",
-      ".github/CODEOWNERS"
-    ]
+    "github_automation": []
   },
   "excludes": [
     "GOOGLE_DRIVE_INDEX.md",

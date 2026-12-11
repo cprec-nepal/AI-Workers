@@ -1,118 +1,34 @@
 # GitHub Push Commands
 
 **Repository:** `https://github.com/cprec-nepal/Work-Agents.git`  
-**Local branch:** `main`  
-**Workspace copy:** `/home/user/cprec-ai-team-github`
+**Current local branch:** `arena/c55a4876-ai-workers`
+**Workspace:** `/home/user/AI-Workers`
 
-The `origin` remote is already configured in the workspace copy and in the portable ZIP. GitHub is **not** available as an Arena connector, and this workspace has no credential helper, GitHub CLI login, or SSH key. Non-interactive push attempts from this workspace stop at authentication; run the final push from an authenticated terminal.
-
-> Use a **private** repository. The repository was anonymously readable from this workspace during setup, so confirm its visibility in GitHub settings.
-
----
-
-## Included automation
-
-The repository now contains:
-
-- `.github/workflows/verify.yml` — runs `verify_sanitized.py` on pushes and pull requests to `main`.
-- `.github/CODEOWNERS` — default ownership template; replace `@cprec-nepal` with a real user or team if needed.
-- `SECURITY.md` — reporting and data-handling rules.
-- `SANITIZATION.md` — record of removed private links and generated artifacts.
-
-These files are included in the commits and in `cprec-ai-team-github-repo.zip`.
-
----
-
-## Option A — Push from an authenticated terminal with access to this workspace
+This checkout's `origin` remote should point to the repository above. The session branch name is fixed; push this branch rather than `main`:
 
 ```bash
-cd /home/user/cprec-ai-team-github
+cd /home/user/AI-Workers
 python3 verify_sanitized.py
 git status
 git remote -v
-git log --oneline -4
-
-git push -u origin main
+git push -u origin arena/c55a4876-ai-workers
 ```
 
-If `origin` is missing in another copy of the repo:
-
-```bash
-git remote add origin https://github.com/cprec-nepal/Work-Agents.git
-git push -u origin main
-```
-
-If `origin` points somewhere else:
+If `origin` needs to be set or corrected:
 
 ```bash
 git remote set-url origin https://github.com/cprec-nepal/Work-Agents.git
-git push -u origin main
 ```
 
-If the remote already contains a `main` branch with unrelated commits, do **not** force-push. Reconcile first:
+Do not force-push. If the remote branch already exists with unrelated commits, inspect and reconcile before pushing.
 
-```bash
-git pull --rebase origin main
-git push -u origin main
-```
+## Before pushing
 
----
+- Confirm the GitHub repository is **Private** and access is restricted to maintainers.
+- Run `python3 verify_sanitized.py` and review `git diff`.
+- Never add real beneficiary, consent, incident, donor-confidential, or credential files.
+- Do not put credentials in the remote URL or repository files. Authenticate through an approved Git credential helper, GitHub CLI login, or SSH setup; never share passwords, tokens, or one-time codes in chat.
 
-## Option B — Push from your own computer
+## After the push
 
-1. Download `cprec-ai-team-github-repo.zip` from the workspace.
-2. Unzip it.
-3. Run:
-
-```bash
-cd cprec-ai-team-github
-python3 verify_sanitized.py
-git remote -v
-git push -u origin main
-```
-
-The ZIP includes the `.git` directory, so all commits and the `main` branch are preserved.
-
----
-
-## Option C — GitHub CLI
-
-The repository already exists, so use `git push`, not `gh repo create`:
-
-```bash
-cd /home/user/cprec-ai-team-github
-gh auth login
-gh repo set-default cprec-nepal/Work-Agents
-git push -u origin main
-```
-
----
-
-## After the push — GitHub UI steps
-
-These cannot be changed from this workspace without authenticated GitHub access:
-
-- Set repository visibility to **Private**.
-- Enable secret scanning and any available dependency/CodeQL alerts.
-- Protect the `main` branch.
-- Require the `Verify sanitized source` workflow to pass before merges.
-- Restrict access to the maintainers.
-- Review `.github/CODEOWNERS` and replace `@cprec-nepal` with a valid user or team if necessary.
-
----
-
-## Authentication options
-
-- Use a Git credential helper or GitHub CLI login on your own machine.
-- Or configure a deploy key / SSH remote and change `origin` to the SSH URL.
-- Or use your organization's approved authentication method.
-- Do **not** paste personal access tokens, passwords, or one-time codes into chat, prompts, or repository files.
-- Do **not** put credentials inside the remote URL.
-
----
-
-## Do not
-
-- Do not use `--force` for the initial push.
-- Do not add real beneficiary, consent, incident, donor-confidential, or credential files.
-- Do not make the repository public without a separate sanitization and security review.
+Configure repository protections in GitHub, including branch protection and available secret scanning. No GitHub Actions workflow or `CODEOWNERS` file is currently included in this checkout.
