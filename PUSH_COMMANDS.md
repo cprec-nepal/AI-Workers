@@ -1,10 +1,10 @@
 # GitHub Push Commands
 
-**Repository:** `https://github.com/cprec-nepal/Work-Agents.git`  
+**Repository:** `https://github.com/cprec-nepal/AI-Workers.git`
 **Current local branch:** `arena/c55a4876-ai-workers`
 **Workspace:** `/home/user/AI-Workers`
 
-This checkout's `origin` remote should point to the repository above. The session branch name is fixed; push this branch rather than `main`:
+This checkout's `origin` remote points to the repository above. The session branch name is fixed; push this branch rather than `main`:
 
 ```bash
 cd /home/user/AI-Workers
@@ -17,7 +17,7 @@ git push -u origin arena/c55a4876-ai-workers
 If `origin` needs to be set or corrected:
 
 ```bash
-git remote set-url origin https://github.com/cprec-nepal/Work-Agents.git
+git remote set-url origin https://github.com/cprec-nepal/AI-Workers.git
 ```
 
 Do not force-push. If the remote branch already exists with unrelated commits, inspect and reconcile before pushing.

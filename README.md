@@ -2,7 +2,7 @@
 
 This is a **private GitHub-ready source package** for the CPREC Nepal human-in-the-loop AI operations system. It contains the source playbook, machine-readable agent prompts, workflow guidance, and standalone dashboard. Separate `agents/` and `templates/` directories are not included in this checkout. Generated Office files, ZIP packages, private Google Drive links, and local dashboard backups are intentionally excluded.
 
-**Prepared remote:** `https://github.com/cprec-nepal/Work-Agents.git`
+**Prepared remote:** `https://github.com/cprec-nepal/AI-Workers.git`
 
 > Keep this repository private. The manuals describe internal governance, approval gates, safeguarding escalation, donor workflows, and data-handling rules. The dashboard has no authentication and uses browser local storage, so it is not suitable for public deployment as-is.
 
@@ -22,7 +22,8 @@ This is a **private GitHub-ready source package** for the CPREC Nepal human-in-t
 - `index.html` — standalone interactive dashboard.
 - `dashboard_source.html` + `build_dashboard.py` — dashboard source and builder.
 - `build_package.py` — regenerates DOCX/XLSX deliverables locally.
-- `PUSH_COMMANDS.md` — exact commands to add a remote and push.
+- `PUSH_COMMANDS.md` — commands and safeguards for pushing the current branch.
+- `BACKUP_SOP.md` — task-end source snapshot and Sheets inventory procedure.
 - `SANITIZATION.md` — what was removed and why.
 - `SECURITY.md` — what must never be committed and how to report concerns.
 - `verify_sanitized.py` — pre-push safety check. No GitHub Actions workflow or `CODEOWNERS` file is currently included.
