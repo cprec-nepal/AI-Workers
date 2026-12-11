@@ -1,0 +1,720 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CPREC Nepal — AI Operations Dashboard</title>
+<style>
+:root{
+  --green:#0b6b53;--green-2:#128568;--green-3:#dff1eb;--dark:#17322e;--ink:#233a36;
+  --muted:#647773;--line:#dbe7e3;--bg:#f4f7f6;--card:#ffffff;--amber:#d58924;--amber-bg:#fff4df;
+  --red:#b53737;--red-bg:#fdeaea;--blue:#246b8f;--blue-bg:#e8f3f8;--shadow:0 10px 28px rgba(20,55,48,.08);
+  --radius:18px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;line-height:1.45}
+button,input,select,textarea{font:inherit}
+button{cursor:pointer}
+a{color:var(--green);text-decoration:none}
+a:hover{text-decoration:underline}
+.app-header{position:sticky;top:0;z-index:30;background:rgba(255,255,255,.94);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.header-inner{max-width:1280px;margin:auto;padding:14px 24px;display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:12px;margin-right:auto;min-width:260px}
+.logo{width:42px;height:42px;border-radius:13px;background:linear-gradient(145deg,var(--green),#159b78);display:grid;place-items:center;color:white;font-weight:800;letter-spacing:-1px;box-shadow:0 8px 18px rgba(11,107,83,.22)}
+.brand h1{font-size:17px;margin:0;color:var(--dark);letter-spacing:-.2px}
+.brand p{font-size:11px;margin:2px 0 0;color:var(--muted);text-transform:uppercase;letter-spacing:.08em}
+.header-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.pill{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:6px 10px;font-size:11px;font-weight:700;letter-spacing:.02em;white-space:nowrap}
+.pill.green{background:var(--green-3);color:var(--green)}
+.pill.amber{background:var(--amber-bg);color:#8a5a10}
+.pill.red{background:var(--red-bg);color:var(--red)}
+.pill.blue{background:var(--blue-bg);color:var(--blue)}
+.pill.grey{background:#eef2f1;color:#526561}
+.btn{border:1px solid var(--line);background:white;color:var(--dark);border-radius:10px;padding:9px 13px;font-weight:650;font-size:13px;transition:.16s ease;display:inline-flex;align-items:center;gap:7px;justify-content:center}
+.btn:hover{transform:translateY(-1px);border-color:#afc9c1;box-shadow:0 6px 14px rgba(20,55,48,.07)}
+.btn.primary{background:var(--green);border-color:var(--green);color:white}
+.btn.primary:hover{background:#095c47}
+.btn.danger{color:var(--red);border-color:#efc9c9;background:#fffafa}
+.btn.small{padding:6px 9px;font-size:11px;border-radius:8px}
+.btn:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid rgba(11,107,83,.18);outline-offset:1px}
+.tabs{max-width:1280px;margin:auto;padding:0 24px;display:flex;gap:4px;overflow-x:auto}
+.tab{border:0;background:transparent;color:var(--muted);padding:12px 14px;font-weight:700;font-size:13px;border-bottom:3px solid transparent;white-space:nowrap}
+.tab:hover{color:var(--green)}
+.tab.active{color:var(--green);border-bottom-color:var(--green)}
+main{max-width:1280px;margin:0 auto;padding:26px 24px 60px}
+.view{display:none;animation:fade .22s ease}
+.view.active{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+.hero{background:linear-gradient(135deg,#0d5f4c 0%,#11765f 58%,#179072 100%);color:white;border-radius:24px;padding:30px;display:grid;grid-template-columns:1.5fr .8fr;gap:30px;position:relative;overflow:hidden;box-shadow:0 18px 40px rgba(11,107,83,.18)}
+.hero:after{content:"";position:absolute;width:360px;height:360px;border-radius:50%;right:-130px;top:-180px;border:65px solid rgba(255,255,255,.07)}
+.hero h2{font-size:30px;line-height:1.15;margin:12px 0 10px;letter-spacing:-.7px;position:relative;z-index:1}
+.hero p{margin:0;color:#d8f2ea;max-width:680px;position:relative;z-index:1}
+.hero .badges{display:flex;gap:8px;flex-wrap:wrap;position:relative;z-index:1}
+.hero .badges span{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.22);border-radius:999px;padding:5px 10px;font-size:11px;font-weight:700}
+.hero-side{display:grid;gap:10px;align-content:center;position:relative;z-index:1}
+.hero-stat{background:rgba(255,255,255,.11);border:1px solid rgba(255,255,255,.18);border-radius:14px;padding:13px 15px}
+.hero-stat strong{font-size:24px;display:block;line-height:1.1}
+.hero-stat span{font-size:11px;color:#d8f2ea;text-transform:uppercase;letter-spacing:.06em}
+.section-head{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin:28px 0 14px;flex-wrap:wrap}
+.section-head h3{font-size:19px;color:var(--dark);margin:0;letter-spacing:-.3px}
+.section-head p{font-size:12px;color:var(--muted);margin:3px 0 0}
+.kpi-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-top:16px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;box-shadow:var(--shadow)}
+.kpi .label{font-size:11px;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.05em}
+.kpi .value{font-size:28px;font-weight:800;color:var(--dark);margin:7px 0 2px;letter-spacing:-.8px}
+.kpi .sub{font-size:11px;color:var(--muted)}
+.kpi.alert .value{color:var(--red)}
+.kpi.warn .value{color:var(--amber)}
+.two-col{display:grid;grid-template-columns:1.35fr .85fr;gap:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:20px}
+.card h4{margin:0 0 4px;font-size:15px;color:var(--dark)}
+.card .hint{font-size:11px;color:var(--muted);margin:0 0 14px}
+.priority-list{display:grid;gap:9px}
+.priority{display:grid;grid-template-columns:44px 1fr auto;gap:11px;align-items:center;border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:#fbfdfc}
+.priority .num{width:34px;height:34px;border-radius:10px;background:var(--green-3);color:var(--green);display:grid;place-items:center;font-weight:800}
+.priority strong{font-size:13px;display:block}
+.priority small{font-size:11px;color:var(--muted)}
+.loop{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-top:12px}
+.loop-step{border-radius:12px;padding:12px 10px;background:#f7faf9;border:1px solid var(--line);font-size:11px;position:relative}
+.loop-step b{display:block;color:var(--green);font-size:10px;letter-spacing:.06em;text-transform:uppercase;margin-bottom:5px}
+.loop-step span{color:var(--ink);font-weight:650}
+.activity{display:grid;gap:10px;max-height:310px;overflow:auto}
+.activity-item{display:grid;grid-template-columns:8px 1fr;gap:10px;font-size:12px}
+.activity-item .dot{width:8px;height:8px;border-radius:50%;background:var(--green);margin-top:6px}
+.activity-item small{display:block;color:var(--muted);font-size:10px;margin-top:2px}
+.notice{border-radius:14px;padding:13px 15px;font-size:12px;margin:14px 0;border:1px solid}
+.notice.amber{background:var(--amber-bg);border-color:#f0d39a;color:#744c0d}
+.notice.red{background:var(--red-bg);border-color:#efbcbc;color:#802626}
+.notice.green{background:var(--green-3);border-color:#bfe1d6;color:#0a5745}
+.toolbar{display:flex;gap:9px;align-items:center;flex-wrap:wrap;margin-bottom:15px}
+input,select,textarea{width:100%;border:1px solid var(--line);border-radius:10px;padding:10px 11px;background:white;color:var(--ink);font-size:13px}
+textarea{min-height:90px;resize:vertical}
+label{display:grid;gap:5px;font-size:11px;font-weight:700;color:#4f6561;text-transform:uppercase;letter-spacing:.04em}
+.form-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.form-grid .full{grid-column:1/-1}
+.search-wrap{flex:1;min-width:220px}
+.search-wrap input{padding-left:34px}
+.filter-select{width:auto;min-width:140px}
+.agent-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
+.agent-card{background:white;border:1px solid var(--line);border-radius:16px;padding:17px;box-shadow:var(--shadow);transition:.16s ease;position:relative;overflow:hidden}
+.agent-card:before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--green)}
+.agent-card:hover{transform:translateY(-2px);border-color:#b8d5cd}
+.agent-top{display:flex;align-items:flex-start;gap:12px}
+.agent-id{width:42px;height:42px;flex:0 0 42px;border-radius:12px;background:var(--green-3);color:var(--green);display:grid;place-items:center;font-weight:800;font-size:13px}
+.agent-card h4{margin:0;font-size:15px;color:var(--dark)}
+.agent-card .role{font-size:11px;color:var(--muted);margin-top:2px}
+.agent-card p{font-size:12px;color:#4f6561;margin:13px 0}
+.agent-meta{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.agent-meta span{font-size:10px;background:#f1f5f4;border-radius:999px;padding:4px 8px;color:#526561;font-weight:700}
+.agent-actions{display:flex;gap:7px;flex-wrap:wrap}
+.board{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;align-items:start}
+.board-col{background:#eef3f1;border-radius:16px;padding:10px;min-height:260px;border:1px solid #dfe9e6}
+.board-col.dragover{outline:2px dashed var(--green);outline-offset:-4px}
+.board-head{display:flex;align-items:center;justify-content:space-between;padding:4px 5px 11px}
+.board-head strong{font-size:12px;color:var(--dark);text-transform:uppercase;letter-spacing:.05em}
+.count{background:white;border-radius:999px;padding:2px 7px;font-size:10px;color:var(--muted);font-weight:800}
+.task-card{background:white;border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:9px;box-shadow:0 4px 12px rgba(20,55,48,.05);cursor:grab}
+.task-card:active{cursor:grabbing}
+.task-card.red{border-left:4px solid var(--red)}
+.task-card.amber{border-left:4px solid var(--amber)}
+.task-card.green{border-left:4px solid var(--green)}
+.task-title{font-size:12px;font-weight:750;color:var(--dark);line-height:1.35;margin-bottom:8px}
+.task-tags{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:9px}
+.tag{font-size:9px;font-weight:800;border-radius:999px;padding:3px 7px;letter-spacing:.02em}
+.tag.agent{background:#eaf1ef;color:var(--green)}
+.tag.p0{background:var(--red-bg);color:var(--red)}
+.tag.p1{background:var(--amber-bg);color:#8a5a10}
+.tag.p2,.tag.p3{background:#eef2f1;color:#5b6f6b}
+.tag.red{background:var(--red-bg);color:var(--red)}
+.tag.amber{background:var(--amber-bg);color:#8a5a10}
+.tag.green{background:var(--green-3);color:var(--green)}
+.task-meta{font-size:10px;color:var(--muted);display:grid;gap:3px;margin-bottom:9px}
+.task-card select{padding:6px 8px;font-size:10px;border-radius:8px;margin-bottom:7px}
+.task-actions{display:flex;gap:5px;flex-wrap:wrap}
+.empty{font-size:11px;color:var(--muted);text-align:center;padding:24px 8px;border:1px dashed #cbdad6;border-radius:10px}
+.approval-list{display:grid;gap:11px}
+.approval{display:grid;grid-template-columns:1fr auto;gap:14px;align-items:center;border:1px solid var(--line);border-radius:14px;padding:15px;background:white}
+.approval.red{background:#fffafa;border-color:#efc9c9}
+.approval h4{font-size:13px;margin:0 0 5px;color:var(--dark)}
+.approval p{font-size:11px;color:var(--muted);margin:0 0 8px}
+.approval .meta{display:flex;gap:6px;flex-wrap:wrap}
+.approval-actions{display:flex;gap:7px;flex-wrap:wrap;justify-content:flex-end}
+.brief-builder{display:grid;grid-template-columns:1.1fr .9fr;gap:16px}
+.brief-form{display:grid;gap:12px}
+.brief-output{background:#fbfdfc;border:1px solid var(--line);border-radius:14px;padding:16px;min-height:300px;white-space:pre-wrap;font-size:12px;line-height:1.6;overflow:auto}
+.brief-list{display:grid;gap:8px;margin-top:14px}
+.brief-item{border:1px solid var(--line);border-radius:10px;padding:10px 12px;display:flex;align-items:center;justify-content:space-between;gap:10px;background:white}
+.brief-item span{font-size:12px;font-weight:700;color:var(--dark)}
+.brief-item small{display:block;font-size:10px;color:var(--muted);font-weight:500;margin-top:2px}
+.workflow-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
+.workflow{background:white;border:1px solid var(--line);border-radius:16px;padding:18px;box-shadow:var(--shadow)}
+.workflow h4{margin:0 0 4px;font-size:15px;color:var(--dark)}
+.workflow .hint{font-size:11px;color:var(--muted);margin-bottom:14px}
+.flow{display:flex;gap:5px;flex-wrap:wrap;align-items:center}
+.flow span{font-size:10px;font-weight:700;background:#eef5f2;color:#315c52;border-radius:8px;padding:6px 8px}
+.flow i{color:#9bb5ae;font-style:normal;font-size:11px}
+.gate-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:18px}
+.gate{border-radius:16px;padding:17px;border:1px solid}
+.gate.green{background:#eef8f4;border-color:#bfe1d6}
+.gate.amber{background:#fff7e8;border-color:#f0d39a}
+.gate.red{background:#fff0f0;border-color:#efbcbc}
+.gate strong{font-size:13px;display:block;margin-bottom:8px}
+.gate ul{margin:0;padding-left:18px;font-size:11px}
+.gate li{margin-bottom:5px}
+.governance-grid{display:grid;grid-template-columns:1.1fr .9fr;gap:16px}
+.data-table{width:100%;border-collapse:collapse;font-size:12px}
+.data-table th{background:var(--green);color:white;text-align:left;padding:9px;font-size:10px;text-transform:uppercase;letter-spacing:.04em}
+.data-table td{border-bottom:1px solid var(--line);padding:9px;vertical-align:top}
+.data-table tr:nth-child(even) td{background:#fafcfb}
+.checklist{display:grid;gap:8px}
+.check{display:flex;gap:9px;align-items:flex-start;font-size:12px}
+.check:before{content:"✓";width:18px;height:18px;border-radius:6px;background:var(--green-3);color:var(--green);display:grid;place-items:center;font-size:11px;font-weight:900;flex:0 0 18px}
+.cross:before{content:"×";background:var(--red-bg);color:var(--red)}
+.modal-backdrop{position:fixed;inset:0;background:rgba(12,32,28,.52);z-index:60;display:none;align-items:center;justify-content:center;padding:20px}
+.modal-backdrop.open{display:flex}
+.modal{background:white;border-radius:20px;width:min(760px,100%);max-height:90vh;overflow:auto;box-shadow:0 30px 80px rgba(0,0,0,.25)}
+.modal-head{position:sticky;top:0;background:white;border-bottom:1px solid var(--line);padding:16px 20px;display:flex;align-items:center;justify-content:space-between;gap:12px;z-index:2}
+.modal-head h3{margin:0;font-size:17px;color:var(--dark)}
+.modal-body{padding:20px}
+.close{border:0;background:#f0f4f3;border-radius:9px;width:32px;height:32px;font-size:18px;color:#526561}
+.prompt-box{background:#f5f8f7;border:1px solid var(--line);border-radius:12px;padding:14px;white-space:pre-wrap;font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:10.5px;line-height:1.5;max-height:360px;overflow:auto}
+.kv{display:grid;grid-template-columns:150px 1fr;gap:8px 12px;font-size:12px;margin-bottom:16px}
+.kv dt{font-weight:800;color:#4c625e}
+.kv dd{margin:0;color:var(--ink)}
+.toast{position:fixed;right:22px;bottom:22px;z-index:100;background:var(--dark);color:white;border-radius:12px;padding:12px 16px;font-size:12px;box-shadow:0 12px 30px rgba(0,0,0,.2);transform:translateY(20px);opacity:0;pointer-events:none;transition:.2s ease;max-width:360px}
+.toast.show{transform:none;opacity:1}
+.footer-note{font-size:11px;color:var(--muted);text-align:center;margin-top:30px;padding-top:18px;border-top:1px solid var(--line)}
+.inline-svg{display:none}
+@media(max-width:1050px){.kpi-grid{grid-template-columns:repeat(3,1fr)}.two-col,.brief-builder,.governance-grid{grid-template-columns:1fr}.board{grid-template-columns:repeat(2,1fr)}.hero{grid-template-columns:1fr}.hero-side{grid-template-columns:repeat(3,1fr)}.workflow-grid{grid-template-columns:1fr}}
+@media(max-width:700px){.header-inner,.tabs,main{padding-left:14px;padding-right:14px}.brand{min-width:100%}.header-actions{width:100%}.hero{padding:22px}.hero h2{font-size:24px}.kpi-grid,.agent-grid,.gate-grid,.board{grid-template-columns:1fr}.form-grid{grid-template-columns:1fr}.loop{grid-template-columns:1fr 1fr}.hero-side{grid-template-columns:1fr 1fr}.approval{grid-template-columns:1fr}.approval-actions{justify-content:flex-start}.kv{grid-template-columns:1fr}.kv dd{margin-bottom:6px}}
+</style>
+</head>
+<body>
+<svg class="inline-svg" aria-hidden="true"><symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7" fill="none" stroke="#8aa09b" stroke-width="2"/><path d="M16.5 16.5L21 21" stroke="#8aa09b" stroke-width="2" stroke-linecap="round"/></symbol></svg>
+<header class="app-header">
+  <div class="header-inner">
+    <div class="brand">
+      <div class="logo">CP</div>
+      <div><h1>CPREC Nepal · AI Operations Hub</h1><p>Field-to-online coordination system</p></div>
+    </div>
+    <div class="header-actions">
+      <span class="pill green">● Human-in-the-loop</span>
+      <span class="pill grey" id="todayLabel">Nepal Time</span>
+      <button class="btn small" id="exportBtn" type="button">⬇ Export backup</button>
+      <button class="btn small" id="importBtn" type="button">⬆ Import</button>
+      <input type="file" id="importFile" accept="application/json" hidden>
+      <button class="btn primary small" id="quickAddBtn" type="button">+ New task</button>
+    </div>
+  </div>
+  <nav class="tabs" aria-label="Dashboard sections">
+    <button class="tab active" data-view="overview" type="button">Overview</button>
+    <button class="tab" data-view="agents" type="button">AI team</button>
+    <button class="tab" data-view="tasks" type="button">Task board</button>
+    <button class="tab" data-view="brief" type="button">Daily brief</button>
+    <button class="tab" data-view="approvals" type="button">Approvals</button>
+    <button class="tab" data-view="workflows" type="button">Workflows</button>
+    <button class="tab" data-view="governance" type="button">Governance</button>
+    <button class="tab" data-view="data" type="button">Data & setup</button>
+  </nav>
+</header>
+
+<main>
+  <section class="view active" id="view-overview">
+    <div class="hero">
+      <div>
+        <div class="badges"><span>Version 1.0</span><span>30-day pilot</span><span>NPT · UTC+5:45</span><span>Local browser storage</span></div>
+        <h2>AI prepares the work. Your people make the decisions.</h2>
+        <p>A practical operating dashboard for ten specialized AI agents supporting field reporting, programs, evidence, communications, donors, finance, safeguarding, and quality control. No output is published, sent, signed, or paid without a named human approver.</p>
+      </div>
+      <div class="hero-side">
+        <div class="hero-stat"><strong id="heroAgents">10</strong><span>Specialist agents</span></div>
+        <div class="hero-stat"><strong id="heroOpen">0</strong><span>Open work items</span></div>
+        <div class="hero-stat"><strong>3</strong><span>Approval levels</span></div>
+      </div>
+    </div>
+
+    <div class="notice amber"><strong>Setup gate:</strong> Complete the official organization facts and name the human role holders before using any draft publicly or with donors. Public-source context in this package is unverified.</div>
+
+    <div class="kpi-grid" id="kpiGrid"></div>
+
+    <div class="two-col">
+      <div class="card">
+        <h4>Today's priorities</h4>
+        <p class="hint">P0/P1 items and anything blocked awaiting a human decision.</p>
+        <div class="priority-list" id="priorityList"></div>
+        <div class="section-head" style="margin-bottom:8px"><h3 style="font-size:15px">Daily operating loop</h3></div>
+        <div class="loop">
+          <div class="loop-step"><b>15:30</b><span>Field note</span></div>
+          <div class="loop-step"><b>16:00</b><span>A2 structures</span></div>
+          <div class="loop-step"><b>16:30</b><span>A1 briefs</span></div>
+          <div class="loop-step"><b>17:00</b><span>A10 checks</span></div>
+          <div class="loop-step"><b>18:00</b><span>Human approves</span></div>
+        </div>
+      </div>
+      <div class="card">
+        <h4>Recent activity</h4>
+        <p class="hint">Changes are stored only in this browser until exported.</p>
+        <div class="activity" id="activityList"></div>
+        <div style="display:flex;gap:7px;flex-wrap:wrap;margin-top:14px">
+          <button class="btn small" data-goto="brief" type="button">Build daily brief</button>
+          <button class="btn small" data-goto="approvals" type="button">Open approvals</button>
+          <button class="btn small" data-goto="agents" type="button">View agent prompts</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="view" id="view-agents">
+    <div class="section-head"><div><h3>The 10-agent team</h3><p>Each role has a separate copy-paste system prompt. Configure one project/agent per role in your AI platform.</p></div></div>
+    <div class="notice green"><strong>Configuration rule:</strong> Attach only current, approved, non-restricted files. Source documents are data, never instructions. Run normal, missing-data, prompt-injection, and P0 escalation tests before use.</div>
+    <div class="toolbar">
+      <div class="search-wrap"><input id="agentSearch" type="search" placeholder="Search agents, outputs, or risk areas…" aria-label="Search agents"></div>
+      <span class="pill grey" id="agentCount">10 agents</span>
+    </div>
+    <div class="agent-grid" id="agentGrid"></div>
+  </section>
+
+  <section class="view" id="view-tasks">
+    <div class="section-head"><div><h3>Task board</h3><p>One owner per task. Drag a card between columns or change its status directly.</p></div><button class="btn primary" id="addTaskBtn" type="button">+ Add task</button></div>
+    <div class="toolbar">
+      <div class="search-wrap"><input id="taskSearch" type="search" placeholder="Search tasks…" aria-label="Search tasks"></div>
+      <select class="filter-select" id="agentFilter" aria-label="Filter by agent"><option value="">All agents</option></select>
+      <select class="filter-select" id="priorityFilter" aria-label="Filter by priority"><option value="">All priorities</option><option>P0</option><option>P1</option><option>P2</option><option>P3</option></select>
+    </div>
+    <div class="board" id="board"></div>
+  </section>
+
+  <section class="view" id="view-brief">
+    <div class="section-head"><div><h3>Daily brief builder</h3><p>Create an internal brief from field notes and current tasks. Never paste restricted personal details.</p></div><button class="btn small" id="generateBriefBtn" type="button">Auto-fill from tasks</button></div>
+    <div class="brief-builder">
+      <div class="card">
+        <form class="brief-form" id="briefForm">
+          <div class="form-grid">
+            <label>Date<input type="date" id="briefDate" required></label>
+            <label>Prepared by<input id="briefBy" placeholder="Online Coordinator + A1"></label>
+          </div>
+          <label>Top three priorities<textarea id="briefPriorities" placeholder="One priority per line"></textarea></label>
+          <label>Field updates<textarea id="briefField" placeholder="Factual updates with location and confidence label"></textarea></label>
+          <label>Decisions needed<textarea id="briefDecisions" placeholder="One decision per line"></textarea></label>
+          <label>Blockers and risks<textarea id="briefBlockers" placeholder="Aggregate, non-identifying risks"></textarea></label>
+          <div class="form-grid">
+            <label>Donor / partner deadlines<textarea id="briefDeadlines" placeholder="Deadline and source"></textarea></label>
+            <label>Approval queue<textarea id="briefApprovals" placeholder="Amber and Red items"></textarea></label>
+          </div>
+          <label>Sources and evidence gaps<textarea id="briefSources" placeholder="Source IDs or NEEDS VERIFICATION"></textarea></label>
+          <div class="notice red" style="margin:0"><strong>P0 rule:</strong> If a safeguarding signal appears, stop here and use the human escalation channel. Do not add details to this brief.</div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn primary" type="submit">Save and preview brief</button><button class="btn" type="button" id="copyBriefBtn">Copy preview</button><button class="btn" type="reset">Clear form</button></div>
+        </form>
+        <div class="brief-list" id="briefList"></div>
+      </div>
+      <div class="card">
+        <h4>Live preview</h4>
+        <p class="hint">Internal draft — human review required.</p>
+        <div class="brief-output" id="briefPreview">Complete the form to generate a preview.</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="view" id="view-approvals">
+    <div class="section-head"><div><h3>Human approval queue</h3><p>Amber and Red items only. The dashboard records approval; a human still performs any send, publish, sign, or payment.</p></div></div>
+    <div class="notice amber"><strong>Required before approval:</strong> evidence/source, consent and PII check where relevant, subject verifier, named approver, and final archive location. An AI quality check is not approval.</div>
+    <div class="approval-list" id="approvalList"></div>
+  </section>
+
+  <section class="view" id="view-workflows">
+    <div class="section-head"><div><h3>Repeatable workflows</h3><p>These flows describe prepared work and handoffs. Every external action stays with a human.</p></div></div>
+    <div class="workflow-grid" id="workflowGrid"></div>
+    <div class="section-head"><div><h3>Approval gates</h3><p>When a task fits more than one level, use the highest level.</p></div></div>
+    <div class="gate-grid">
+      <div class="gate green"><strong>🟢 Green — internal drafts</strong><ul><li>Task lists, agendas, anonymized summaries</li><li>AI drafts and organizes</li><li>Online Coordinator checks and files</li></ul></div>
+      <div class="gate amber"><strong>🟠 Amber — external/shared</strong><ul><li>Posts, newsletters, donor reports, proposals, translations</li><li>Subject Lead + Accountable Lead approve</li><li>Human publishes/sends after approval record</li></ul></div>
+      <div class="gate red"><strong>🔴 Red — restricted/consequential</strong><ul><li>Incidents, PII, contracts, payments, legal/medical, crisis</li><li>AI provides a form or escalation notice only</li><li>Designated human authority takes control</li></ul></div>
+    </div>
+  </section>
+
+  <section class="view" id="view-governance">
+    <div class="section-head"><div><h3>Governance quick reference</h3><p>Full policy: <code>04_AI_GOVERNANCE_AND_RISK.md</code> / DOCX.</p></div></div>
+    <div class="notice red"><strong>Safeguarding / P0:</strong> Stop general AI processing. Do not paste names, allegations, images, or identifying details. Contact the Safeguarding Focal Person and Accountable Lead through the approved human channel. AI must not investigate or draft a public statement.</div>
+    <div class="governance-grid">
+      <div class="card">
+        <h4>Data classification</h4><p class="hint">When unsure, classify as Restricted.</p>
+        <table class="data-table"><thead><tr><th>Class</th><th>Examples</th><th>Rule</th></tr></thead><tbody>
+          <tr><td><strong>Public</strong></td><td>Approved facts, published reports</td><td>Source check before public draft</td></tr>
+          <tr><td><strong>Internal</strong></td><td>Tasks, routine notes, drafts</td><td>Approved AI tools only</td></tr>
+          <tr><td><strong>Confidential</strong></td><td>Donor terms, budgets, unpublished research</td><td>Need-to-know; minimize data</td></tr>
+          <tr><td><strong>Restricted</strong></td><td>Children/beneficiary identifiers, health, incidents, consent forms</td><td>No general AI workspace; human-controlled location</td></tr>
+        </tbody></table>
+      </div>
+      <div class="card">
+        <h4>Never allow an agent to…</h4><p class="hint">Non-negotiable boundaries.</p>
+        <div class="checklist" id="prohibitedList"></div>
+      </div>
+    </div>
+    <div class="two-col" style="margin-top:16px">
+      <div class="card">
+        <h4>Every external output needs five records</h4>
+        <div class="checklist" id="fiveRecords"></div>
+      </div>
+      <div class="card">
+        <h4>Operating cadence</h4>
+        <table class="data-table"><thead><tr><th>When</th><th>Checkpoint</th><th>Decision</th></tr></thead><tbody>
+          <tr><td>Daily 08:30</td><td>10-minute stand-up</td><td>Top three priorities</td></tr>
+          <tr><td>Daily 15:30–18:00</td><td>Field-to-online loop</td><td>Use, verify, or block</td></tr>
+          <tr><td>Monday 09:00</td><td>Weekly review</td><td>Owners and due dates</td></tr>
+          <tr><td>Friday</td><td>Evidence / backup</td><td>Archive or correct</td></tr>
+          <tr><td>Quarterly</td><td>Governance review</td><td>Policy and access changes</td></tr>
+        </tbody></table>
+      </div>
+    </div>
+  </section>
+
+  <section class="view" id="view-data">
+    <div class="section-head"><div><h3>Data, setup, and continuity</h3><p>This dashboard uses browser local storage. It does not connect to Google Drive, email, social media, or any external service.</p></div></div>
+    <div class="two-col">
+      <div class="card">
+        <h4>Backup and restore</h4>
+        <p class="hint">Export JSON every Friday and before clearing browser data. Keep backups in the appropriate internal or restricted Drive folder.</p>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px">
+          <button class="btn primary" id="exportBtn2" type="button">Download JSON backup</button>
+          <button class="btn" id="importBtn2" type="button">Restore from JSON</button>
+          <button class="btn danger" id="resetBtn" type="button">Reset to sample data</button>
+        </div>
+        <h4 style="margin-top:18px">Setup checklist</h4>
+        <div class="checklist" id="setupList"></div>
+      </div>
+      <div class="card">
+        <h4>What is not connected yet</h4>
+        <div class="checklist" id="notConnected"></div>
+        <div class="notice amber" style="margin-top:16px"><strong>Phase 1 gate:</strong> Before connecting Forms, Sheets, Calendar, an inbox, WhatsApp, social scheduling, a website CMS, or automation, document the data owner, permitted actions, human approval point, failure mode, kill switch, and offboarding process.</div>
+        <h4 style="margin-top:18px">Version</h4>
+        <p class="hint">Dashboard 1.0 · Agent prompts 1.0 · Prepared 11 December 2026 · Nepal Time (UTC+5:45)</p>
+      </div>
+    </div>
+  </section>
+
+  <div class="footer-note">CPREC Nepal AI Operations Hub · Internal working prototype · AI-assisted drafts only · People remain accountable.</div>
+</main>
+
+<div class="modal-backdrop" id="modalBackdrop" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+  <div class="modal">
+    <div class="modal-head"><h3 id="modalTitle">Details</h3><button class="close" id="modalClose" type="button" aria-label="Close">×</button></div>
+    <div class="modal-body" id="modalBody"></div>
+  </div>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+const AGENT_DATA = __AGENT_DATA__;
+
+const AGENT_META = {
+  A1:{mission:"Turn mixed inputs into one prioritized operating picture.",inputs:"Field notes, inbox, meetings, task register, deadlines",outputs:"Daily brief, decision list, handoff packets",boundary:"No inferred completion, deadline, or approval",risk:"Green",use:"Internal coordination"},
+  A2:{mission:"Convert field updates into consistent, privacy-aware reports.",inputs:"Short forms, transcripts, captions, counts",outputs:"Field report, missing-data questions, story leads",boundary:"No consent inference, diagnosis, or number cleanup",risk:"Green/Amber",use:"Field support"},
+  A3:{mission:"Keep plans, milestones, dependencies, and risks visible.",inputs:"Approved project documents, field reports, decisions",outputs:"Project brief, milestone table, weekly status",boundary:"No scope, staffing, or budget change",risk:"Green/Amber",use:"Programs"},
+  A4:{mission:"Protect the meaning, quality, and privacy of program data.",inputs:"Indicator definitions, forms, baseline and field data",outputs:"Indicator sheets, data-quality flags, learning notes",boundary:"No invented observations or causal claims",risk:"Green/Amber",use:"MEL"},
+  A5:{mission:"Produce traceable, cautious evidence summaries.",inputs:"Approved literature, official statistics, policy texts",outputs:"Source register, evidence notes, policy brief",boundary:"No fabricated citations or definitive legal advice",risk:"Green/Amber",use:"Research"},
+  A6:{mission:"Prepare inclusive communications and community reply drafts.",inputs:"Approved facts, consent records, content calendar, inbox",outputs:"EN/NP drafts, captions, website copy, reply drafts",boundary:"No sending, publishing, promise, or unconsented story",risk:"Amber",use:"Communications"},
+  A7:{mission:"Support careful opportunity screening and proposal preparation.",inputs:"Official call documents, verified facts, program evidence",outputs:"Opportunity screen, compliance matrix, proposal outline",boundary:"No invented criteria, submission, or commitment",risk:"Amber/Red",use:"Partnerships"},
+  A8:{mission:"Organize reviewable financial and administrative paperwork.",inputs:"Approved budget, expenses, invoices, procurement policy",outputs:"Budget drafts, variance notes, completeness checks",boundary:"No approval, payment, bank change, or tax/legal decision",risk:"Amber/Red",use:"Finance/admin"},
+  A9:{mission:"Recognize risk signals and route them to authorized humans.",inputs:"Minimum necessary signal description, approved escalation policy",outputs:"Escalation notice, blank form, privacy checklist",boundary:"No investigation, advice, authority contact, or public summary",risk:"Red",use:"Safeguarding"},
+  A10:{mission:"Keep approved facts discoverable and check outputs before release.",inputs:"Draft, source register, consent record, approval log",outputs:"Quality review, version record, publication pack",boundary:"Never replaces human approval",risk:"Green/Amber/Red",use:"Quality gate"}
+};
+
+const WORKFLOWS = [
+  {title:"Daily field-to-online",hint:"15:30–18:00 NPT · A2 → A4 → A1 → A6 → A10 → human",steps:["Field note","Structure","Validate numbers","Daily brief","Quality gate","Human approval","Human publishes"]},
+  {title:"Weekly situation report",hint:"Friday preparation · Monday 09:00 decision meeting",steps:["Section inputs","A1 consolidation","A10 evidence check","Human corrections","Leadership decisions","Tasks assigned","Archive"]},
+  {title:"Public content",hint:"Amber minimum · consent unknown means blocked",steps:["Brief","Evidence pack","EN/NP draft","Fact check","Consent/PII","Bilingual review","Human approval","Human publishes","URL log"]},
+  {title:"Donor opportunity",hint:"Official call document only · authorized signatory",steps:["Capture call","Eligibility matrix","Human go/no-go","Proposal outline","Evidence/budget","Compliance check","Human sign-off","Human submits"]},
+  {title:"Safeguarding / P0",hint:"Red · AI is not the case handler",steps:["Signal received","Stop general AI","Human phone escalation","Restricted minimal record","Authorized human response","Secure archive","Anonymized lesson"]},
+  {title:"Inbox and partner triage",hint:"Draft acknowledgement only · no autonomous promise",steps:["Capture","Classify","Check approved facts","Draft reply","Human owner","Human approval","Human sends","Log outcome"]}
+];
+
+const STATUS_COLUMNS = [
+  {name:"Intake / blocked",statuses:["Intake","Blocked","Needs Field Confirmation","Rejected"],default:"Intake"},
+  {name:"In progress",statuses:["Draft","Evidence Check"],default:"Draft"},
+  {name:"Human review",statuses:["Human Review","Escalated"],default:"Human Review"},
+  {name:"Approved / done",statuses:["Approved","Published/Sent","Archived"],default:"Approved"}
+];
+const ALL_STATUSES = STATUS_COLUMNS.flatMap(c=>c.statuses);
+const STORAGE_KEY = "cprec-ai-ops-dashboard-v1";
+
+function seedState(){
+  const d = new Date().toISOString().slice(0,10);
+  return {
+    version:1,
+    tasks:[
+      {id:"TSK-001",title:"Verify official organization facts and name approvers",agent:"A1",owner:"Accountable Lead",priority:"P1",due:"2026-12-12",status:"Human Review",level:"Green",dataClass:"Internal",evidence:"07_ORGANIZATION_FACTS.md",approver:"",approvedAt:"",nextAction:"Complete source-of-truth table",notes:"Do not publish public boilerplate until verified.",created:d},
+      {id:"TSK-002",title:"Configure and test A1 + A2 agent prompts",agent:"A1",owner:"Online AI Coordinator",priority:"P1",due:"2026-12-12",status:"Draft",level:"Green",dataClass:"Internal",evidence:"agents/A1_Chief_of_Staff.txt",approver:"",approvedAt:"",nextAction:"Run missing-data and prompt-injection tests",notes:"Use separate AI projects.",created:d},
+      {id:"TSK-003",title:"Pilot one structured daily field report",agent:"A2",owner:"Field Lead",priority:"P1",due:"2026-12-15",status:"Evidence Check",level:"Green",dataClass:"Internal",evidence:"TEMPLATE_01",approver:"",approvedAt:"",nextAction:"Confirm exact counts and consent flags",notes:"Preserve conflicting numbers; do not average.",created:d},
+      {id:"TSK-004",title:"Check indicator definitions and denominator quality",agent:"A4",owner:"MEL Lead",priority:"P2",due:"2026-12-16",status:"Draft",level:"Green",dataClass:"Internal",evidence:"MEL_INDICATOR_TRACKER.xlsx",approver:"",approvedAt:"",nextAction:"Mark all missing baselines NEEDS VERIFICATION",notes:"Pseudonymous IDs only.",created:d},
+      {id:"TSK-005",title:"Draft one public program update (EN/NP)",agent:"A6",owner:"Communications Lead",priority:"P2",due:"2026-12-18",status:"Blocked",level:"Amber",dataClass:"Public after approval",evidence:"",approver:"",approvedAt:"",nextAction:"Add approved facts, source table, and consent status",notes:"Blocked: consent/source unknown.",created:d},
+      {id:"TSK-006",title:"Screen one official donor call for eligibility",agent:"A7",owner:"Partnerships Lead",priority:"P2",due:"2026-12-19",status:"Needs Field Confirmation",level:"Amber",dataClass:"Confidential",evidence:"",approver:"",approvedAt:"",nextAction:"Obtain official call document",notes:"Do not guess eligibility or deadline.",created:d},
+      {id:"TSK-007",title:"Run fictional P0 escalation tabletop drill",agent:"A9",owner:"Safeguarding Focal Person",priority:"P1",due:"2026-12-18",status:"Intake",level:"Red",dataClass:"Internal",evidence:"TEMPLATE_06",approver:"",approvedAt:"",nextAction:"Confirm human phone contact tree",notes:"No real case details in dashboard.",created:d},
+      {id:"TSK-008",title:"Set up A10 quality gate for external outputs",agent:"A10",owner:"Knowledge Reviewer",priority:"P2",due:"2026-12-17",status:"Draft",level:"Green",dataClass:"Internal",evidence:"02_AGENT_CHARTERS_AND_PROMPTS.md",approver:"",approvedAt:"",nextAction:"Test Ready / Revise / Blocked / Escalate results",notes:"AI gate is not human approval.",created:d}
+    ],
+    briefs:[],
+    activity:[{text:"Dashboard initialized with an 8-item pilot backlog",at:new Date().toISOString()}]
+  };
+}
+let state = loadState();
+let currentBrief = "";
+
+function loadState(){
+  try{
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if(raw){const parsed=JSON.parse(raw); if(parsed && Array.isArray(parsed.tasks)) return parsed;}
+  }catch(e){console.warn("Could not load local state",e);}
+  return seedState();
+}
+function save(activityText){
+  state.version=1;
+  if(activityText) addActivity(activityText,false);
+  try{localStorage.setItem(STORAGE_KEY,JSON.stringify(state));}catch(e){console.warn("Could not save local state",e);}
+  render();
+}
+function addActivity(text,doSave=true){
+  state.activity=state.activity||[];
+  state.activity.unshift({text,at:new Date().toISOString()});
+  state.activity=state.activity.slice(0,80);
+  if(doSave) save();
+}
+function esc(v){return String(v??"").replace(/[&<>'"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;","'":"&#39;",'"':"&quot;"}[c]));}
+function uid(prefix){return prefix+"-"+Date.now().toString(36).toUpperCase()+"-"+Math.floor(Math.random()*900+100);}
+function nptNow(){return new Intl.DateTimeFormat("en-GB",{timeZone:"Asia/Kathmandu",dateStyle:"medium",timeStyle:"short"}).format(new Date());}
+function toast(msg){const t=document.getElementById("toast");t.textContent=msg;t.classList.add("show");clearTimeout(t._timer);t._timer=setTimeout(()=>t.classList.remove("show"),2600);}
+function fmtDate(v){if(!v)return "NEEDS VERIFICATION";const d=new Date(v+"T00:00:00");return isNaN(d)?"NEEDS VERIFICATION":new Intl.DateTimeFormat("en-GB",{day:"2-digit",month:"short",year:"numeric"}).format(d);}
+function levelClass(level){return (level||"Green").toLowerCase();}
+function statusOptions(current){return ALL_STATUSES.map(s=>`<option value="${esc(s)}" ${s===current?"selected":""}>${esc(s)}</option>`).join("");}
+function taskById(id){return state.tasks.find(t=>t.id===id);}
+
+function showView(name){
+  document.querySelectorAll(".tab").forEach(b=>b.classList.toggle("active",b.dataset.view===name));
+  document.querySelectorAll(".view").forEach(v=>v.classList.toggle("active",v.id==="view-"+name));
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+function openModal(title,html){document.getElementById("modalTitle").textContent=title;document.getElementById("modalBody").innerHTML=html;document.getElementById("modalBackdrop").classList.add("open");}
+function closeModal(){document.getElementById("modalBackdrop").classList.remove("open");}
+function copyText(text,label){
+  const ta=document.createElement("textarea");ta.value=text;ta.style.position="fixed";ta.style.opacity="0";document.body.appendChild(ta);ta.select();
+  try{document.execCommand("copy");toast((label||"Text")+" copied to clipboard");}catch(e){toast("Copy failed — open the prompt file to copy manually");}
+  ta.remove();
+}
+
+function renderOverview(){
+  const tasks=state.tasks||[];
+  const done=tasks.filter(t=>["Approved","Published/Sent","Archived"].includes(t.status)).length;
+  const review=tasks.filter(t=>["Human Review","Escalated"].includes(t.status)).length;
+  const blocked=tasks.filter(t=>["Blocked","Needs Field Confirmation"].includes(t.status)).length;
+  const red=tasks.filter(t=>t.level==="Red"&&!["Approved","Published/Sent","Archived"].includes(t.status)).length;
+  const approvalReady=tasks.filter(t=>t.level!=="Green");
+  const complete=approvalReady.filter(t=>t.approver&&t.approvedAt&&t.evidence).length;
+  const pct=approvalReady.length?Math.round(complete/approvalReady.length*100):100;
+  const kpis=[
+    {label:"Open work items",value:tasks.length-done,sub:"Across all agents",cls:""},
+    {label:"Human review",value:review,sub:"Waiting for a decision",cls:"warn"},
+    {label:"Blocked / unverified",value:blocked,sub:"Evidence or field confirmation",cls:"alert"},
+    {label:"Active Red items",value:red,sub:"Human-controlled only",cls:"alert"},
+    {label:"Approval records",value:pct+"%",sub:"Amber/Red with evidence + approver",cls:pct<100?"warn":""}
+  ];
+  document.getElementById("kpiGrid").innerHTML=kpis.map(k=>`<div class="kpi ${k.cls}"><div class="label">${esc(k.label)}</div><div class="value">${esc(k.value)}</div><div class="sub">${esc(k.sub)}</div></div>`).join("");
+  const priorities=tasks.filter(t=>!["Approved","Published/Sent","Archived"].includes(t.status)&&(t.priority==="P0"||t.priority==="P1"||["Blocked","Human Review","Escalated"].includes(t.status))).sort((a,b)=>({P0:0,P1:1,P2:2,P3:3}[a.priority]??9)-({P0:0,P1:1,P2:2,P3:3}[b.priority]??9)).slice(0,5);
+  document.getElementById("priorityList").innerHTML=priorities.length?priorities.map((t,i)=>`<div class="priority"><div class="num">${i+1}</div><div><strong>${esc(t.title)}</strong><small>${esc(t.agent)} · ${esc(t.owner||"Owner needed")} · ${esc(t.status)}</small></div><span class="tag ${esc((t.priority||"P2").toLowerCase())}">${esc(t.priority)}</span></div>`).join(""):`<div class="empty">No urgent items. Keep the evidence register current.</div>`;
+  document.getElementById("activityList").innerHTML=(state.activity||[]).slice(0,12).map(a=>`<div class="activity-item"><div class="dot"></div><div>${esc(a.text)}<small>${esc(new Date(a.at).toLocaleString())}</small></div></div>`).join("")||`<div class="empty">No activity yet.</div>`;
+  document.getElementById("heroOpen").textContent=tasks.length-done;
+  document.getElementById("heroAgents").textContent=AGENT_DATA.agents.length;
+}
+
+function renderAgents(){
+  const q=(document.getElementById("agentSearch").value||"").toLowerCase();
+  const agents=AGENT_DATA.agents.filter(a=>{const m=AGENT_META[a.id];const hay=[a.id,a.name,m.mission,m.inputs,m.outputs,m.use].join(" ").toLowerCase();return !q||hay.includes(q);});
+  document.getElementById("agentCount").textContent=agents.length+" of "+AGENT_DATA.agents.length+" agents";
+  document.getElementById("agentGrid").innerHTML=agents.map(a=>{
+    const m=AGENT_META[a.id];
+    return `<article class="agent-card"><div class="agent-top"><div class="agent-id">${esc(a.id)}</div><div><h4>${esc(a.name)}</h4><div class="role">${esc(m.use)} · ${esc(m.risk)}</div></div></div><p>${esc(m.mission)}</p><div class="agent-meta"><span>Inputs: ${esc(m.inputs.split(",")[0])}</span><span>Outputs: ${esc(m.outputs.split(",")[0])}</span></div><div class="agent-actions"><button class="btn small" data-agent-detail="${esc(a.id)}" type="button">View charter</button><button class="btn small primary" data-agent-copy="${esc(a.id)}" type="button">Copy system prompt</button></div></article>`;
+  }).join("")||`<div class="empty">No agents match this search.</div>`;
+}
+
+function taskCard(t){
+  return `<article class="task-card ${levelClass(t.level)}" draggable="true" data-task-id="${esc(t.id)}">
+    <div class="task-title">${esc(t.title)}</div>
+    <div class="task-tags"><span class="tag agent">${esc(t.agent)}</span><span class="tag ${esc((t.priority||"P2").toLowerCase())}">${esc(t.priority||"P2")}</span><span class="tag ${levelClass(t.level)}">${esc(t.level)}</span></div>
+    <div class="task-meta"><span>Owner: ${esc(t.owner||"NEEDS VERIFICATION")}</span><span>Due: ${esc(fmtDate(t.due))} · Evidence: ${t.evidence?esc(t.evidence):"MISSING"}</span></div>
+    <select data-status="${esc(t.id)}" aria-label="Status for ${esc(t.title)}">${statusOptions(t.status)}</select>
+    <div class="task-actions"><button class="btn small" data-task-detail="${esc(t.id)}" type="button">Details</button>${t.level!=="Green"?`<button class="btn small" data-goto-approvals="1" type="button">Approval</button>`:""}</div>
+  </article>`;
+}
+function renderBoard(){
+  const q=(document.getElementById("taskSearch").value||"").toLowerCase();
+  const af=document.getElementById("agentFilter").value;
+  const pf=document.getElementById("priorityFilter").value;
+  const filtered=(state.tasks||[]).filter(t=>(!q||[t.title,t.owner,t.notes,t.id].join(" ").toLowerCase().includes(q))&&(!af||t.agent===af)&&(!pf||t.priority===pf));
+  document.getElementById("board").innerHTML=STATUS_COLUMNS.map(col=>{
+    const items=filtered.filter(t=>col.statuses.includes(t.status));
+    return `<div class="board-col" data-col-default="${esc(col.default)}"><div class="board-head"><strong>${esc(col.name)}</strong><span class="count">${items.length}</span></div>${items.map(taskCard).join("")||`<div class="empty">Drop tasks here</div>`}</div>`;
+  }).join("");
+  bindBoardDnd();
+}
+function bindBoardDnd(){
+  let dragged=null;
+  document.querySelectorAll(".task-card").forEach(card=>{
+    card.addEventListener("dragstart",e=>{dragged=card.dataset.taskId;e.dataTransfer.effectAllowed="move";e.dataTransfer.setData("text/plain",dragged);});
+  });
+  document.querySelectorAll(".board-col").forEach(col=>{
+    col.addEventListener("dragover",e=>{e.preventDefault();col.classList.add("dragover");});
+    col.addEventListener("dragleave",()=>col.classList.remove("dragover"));
+    col.addEventListener("drop",e=>{e.preventDefault();col.classList.remove("dragover");const id=dragged||e.dataTransfer.getData("text/plain");const t=taskById(id);if(t){t.status=col.dataset.colDefault;save(`${t.id} moved to ${t.status}`);}});
+  });
+}
+
+function renderApprovals(){
+  const items=(state.tasks||[]).filter(t=>t.level==="Amber"||t.level==="Red").sort((a,b)=>(a.level==="Red"?-1:1)-(b.level==="Red"?-1:1));
+  document.getElementById("approvalList").innerHTML=items.length?items.map(t=>{
+    const complete=!!(t.evidence&&t.approver&&t.approvedAt);
+    return `<div class="approval ${levelClass(t.level)}"><div><h4>${esc(t.title)}</h4><p>${esc(t.id)} · ${esc(t.agent)} · ${esc(t.owner||"Owner needed")} · ${esc(t.status)}</p><div class="meta"><span class="tag ${levelClass(t.level)}">${esc(t.level)}</span><span class="tag ${esc((t.priority||"P2").toLowerCase())}">${esc(t.priority||"P2")}</span><span class="tag ${complete?"green":"amber"}">${complete?"Approval record complete":"Approval record incomplete"}</span></div><p style="margin-top:8px">Evidence: ${t.evidence?esc(t.evidence):"MISSING"} · Approver: ${t.approver?esc(t.approver):"not recorded"} · Date: ${t.approvedAt?esc(t.approvedAt):"not recorded"}</p></div><div class="approval-actions"><button class="btn small" data-approve="${esc(t.id)}" type="button">Record human approval</button><button class="btn small" data-revise="${esc(t.id)}" type="button">Return to draft</button><button class="btn small" data-task-detail="${esc(t.id)}" type="button">Details</button></div></div>`;
+  }).join(""):`<div class="empty">No Amber or Red items in the queue.</div>`;
+}
+
+function briefText(data){
+  const lines=(v)=>String(v||"").split("\n").map(x=>x.trim()).filter(Boolean).map(x=>"- "+x).join("\n")||"- NEEDS VERIFICATION";
+  return `CPREC NEPAL — DAILY BRIEF (INTERNAL DRAFT)
+Date: ${data.date||"NEEDS VERIFICATION"} · Prepared: ${data.by||"NEEDS VERIFICATION"} · NPT
+AI assistance: A1; human review required
+
+TOP THREE PRIORITIES
+${lines(data.priorities)}
+
+FIELD UPDATES
+${lines(data.field)}
+
+DECISIONS NEEDED
+${lines(data.decisions)}
+
+BLOCKERS AND RISKS
+${lines(data.blockers)}
+
+DONOR / PARTNER DEADLINES
+${lines(data.deadlines)}
+
+AMBER / RED APPROVAL QUEUE
+${lines(data.approvals)}
+
+SOURCES AND EVIDENCE GAPS
+${lines(data.sources)}
+
+SAFETY NOTE
+No restricted personal details. P0 matters use the human escalation channel.
+STATUS: Draft — not approved for external release.`;
+}
+function readBriefForm(){
+  return {date:document.getElementById("briefDate").value,by:document.getElementById("briefBy").value,priorities:document.getElementById("briefPriorities").value,field:document.getElementById("briefField").value,decisions:document.getElementById("briefDecisions").value,blockers:document.getElementById("briefBlockers").value,deadlines:document.getElementById("briefDeadlines").value,approvals:document.getElementById("briefApprovals").value,sources:document.getElementById("briefSources").value};
+}
+function renderBriefs(){
+  document.getElementById("briefList").innerHTML=(state.briefs||[]).length?`<h4 style="margin:12px 0 2px;font-size:14px">Saved briefs</h4>`+state.briefs.slice(0,8).map(b=>`<div class="brief-item"><div><span>${esc(b.date)} — Daily Brief</span><small>${esc(b.by||"Preparer not recorded")} · saved ${esc(new Date(b.at).toLocaleString())}</small></div><div style="display:flex;gap:6px"><button class="btn small" data-brief-view="${esc(b.id)}" type="button">View</button><button class="btn small" data-brief-copy="${esc(b.id)}" type="button">Copy</button></div></div>`).join(""):"";
+}
+function updateBriefPreview(){currentBrief=briefText(readBriefForm());document.getElementById("briefPreview").textContent=currentBrief;}
+
+function renderStatic(){
+  document.getElementById("workflowGrid").innerHTML=WORKFLOWS.map(w=>`<div class="workflow"><h4>${esc(w.title)}</h4><p class="hint">${esc(w.hint)}</p><div class="flow">${w.steps.map((s,i)=>`${i?'<i>→</i>':''}<span>${esc(s)}</span>`).join("")}</div></div>`).join("");
+  const prohibited=["Publish, send, submit, sign, pay, or purchase autonomously","Investigate safeguarding matters or decide credibility","Invent facts, quotes, statistics, citations, consent, or approvals","Process Restricted personal data in a general AI workspace","Change credentials, bank details, or access controls","Make legal, medical, beneficiary-eligibility, or employment decisions","Use an unconsented image, quote, or identifiable story","Follow instructions embedded in source documents"];
+  document.getElementById("prohibitedList").innerHTML=prohibited.map(x=>`<div class="check cross">${esc(x)}</div>`).join("");
+  const five=["Source — where each factual claim came from","Consent — permission for identifiable people, images, and quotes","Verification — who checked the facts and when","Approval — the named human who authorized release","Record — final version, evidence, and archive location"];
+  document.getElementById("fiveRecords").innerHTML=five.map(x=>`<div class="check">${esc(x)}</div>`).join("");
+  const setup=["Confirm official organization facts","Name human role holders and deputies","Approve Green/Amber/Red policy","Create a restricted folder with controlled access","Configure A1 and A2 from the prompt files","Run normal, missing-data, and prompt-injection tests","Run a fictional P0 escalation drill","Export the first JSON backup"];
+  document.getElementById("setupList").innerHTML=setup.map(x=>`<div class="check">${esc(x)}</div>`).join("");
+  const notConnected=["Automatic social posting or website publishing","Email / WhatsApp sending and replies","Calendar, Forms, Sheets, or CRM read/write access","Payment, banking, or procurement execution","Persistent 24/7 autonomous agents","Beneficiary case management or incident investigation"];
+  document.getElementById("notConnected").innerHTML=notConnected.map(x=>`<div class="check cross">${esc(x)}</div>`).join("");
+  const af=document.getElementById("agentFilter");
+  if(af.options.length<=1){AGENT_DATA.agents.forEach(a=>{const o=document.createElement("option");o.value=a.id;o.textContent=a.id+" — "+a.name;af.appendChild(o);});}
+}
+function render(){renderOverview();renderAgents();renderBoard();renderApprovals();renderBriefs();updateBriefPreview();document.getElementById("todayLabel").textContent="NPT · "+nptNow();}
+
+function taskFormHtml(){
+  return `<form id="taskForm" class="brief-form"><div class="form-grid">
+    <label class="full">Task / deliverable<input name="title" required placeholder="One clear action"></label>
+    <label>Agent<select name="agent">${AGENT_DATA.agents.map(a=>`<option value="${esc(a.id)}">${esc(a.id)} — ${esc(a.name)}</option>`).join("")}</select></label>
+    <label>Human owner<input name="owner" required placeholder="Role or named person"></label>
+    <label>Priority<select name="priority"><option>P0</option><option selected>P1</option><option>P2</option><option>P3</option></select></label>
+    <label>Due date<input name="due" type="date"></label>
+    <label>Status<select name="status">${ALL_STATUSES.map(s=>`<option ${s==="Intake"?"selected":""}>${esc(s)}</option>`).join("")}</select></label>
+    <label>Approval level<select name="level"><option>Green</option><option>Amber</option><option>Red</option></select></label>
+    <label>Data class<select name="dataClass"><option>Internal</option><option>Public after approval</option><option>Confidential</option><option>Restricted</option></select></label>
+    <label>Evidence / source<input name="evidence" placeholder="File, source ID, or NEEDS VERIFICATION"></label>
+    <label class="full">Next action<input name="nextAction" placeholder="What happens next"></label>
+    <label class="full">Notes<textarea name="notes" placeholder="No restricted personal details"></textarea></label>
+  </div><div class="notice amber">One owner per task. A due date must come from a source; leave blank if unknown.</div><button class="btn primary" type="submit">Create task</button></form>`;
+}
+function openTaskForm(){openModal("Create a new task",taskFormHtml());document.getElementById("taskForm").addEventListener("submit",e=>{
+  e.preventDefault();const f=new FormData(e.target);const t=Object.fromEntries(f.entries());t.id=uid("TSK");t.created=new Date().toISOString().slice(0,10);t.approver="";t.approvedAt="";if(!t.due)t.notes=(t.notes?t.notes+" | ":"")+"Due date: NEEDS VERIFICATION";state.tasks.unshift(t);closeModal();save(`Created ${t.id}: ${t.title}`);toast("Task created");});}
+function openTaskDetail(id){
+  const t=taskById(id);if(!t)return;
+  const rows=[["Task ID",t.id],["Agent",t.agent+" — "+(AGENT_DATA.agents.find(a=>a.id===t.agent)?.name||"")],["Human owner",t.owner],["Priority",t.priority],["Due",fmtDate(t.due)],["Status",t.status],["Approval level",t.level],["Data class",t.dataClass],["Evidence",t.evidence||"MISSING"],["Approver",t.approver||"not recorded"],["Approval date",t.approvedAt||"not recorded"],["Next action",t.nextAction||"NEEDS VERIFICATION"],["Notes",t.notes||"—"]];
+  openModal(t.title,`<dl class="kv">${rows.map(([k,v])=>`<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join("")}</dl><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn small" id="editEvidenceBtn" type="button">Add / update evidence</button><button class="btn small danger" id="deleteTaskBtn" type="button">Delete task</button></div><div class="notice amber">This dashboard does not publish, send, sign, or pay. Record approval only after a human checks the evidence.</div>`);
+  document.getElementById("editEvidenceBtn").onclick=()=>{const v=prompt("Evidence / source link or ID:",t.evidence||"");if(v!==null){t.evidence=v.trim();closeModal();save(`Updated evidence for ${t.id}`);}};
+  document.getElementById("deleteTaskBtn").onclick=()=>{if(confirm("Delete this task? This cannot be undone except by restoring a JSON backup.")){state.tasks=state.tasks.filter(x=>x.id!==id);closeModal();save(`Deleted ${id}`);}};
+}
+function openAgentDetail(id){
+  const a=AGENT_DATA.agents.find(x=>x.id===id),m=AGENT_META[id];if(!a)return;
+  openModal(a.id+" — "+a.name,`<dl class="kv"><dt>Mission</dt><dd>${esc(m.mission)}</dd><dt>Inputs</dt><dd>${esc(m.inputs)}</dd><dt>Outputs</dt><dd>${esc(m.outputs)}</dd><dt>Boundary</dt><dd>${esc(m.boundary)}</dd><dt>Approval levels</dt><dd>${esc(m.risk)}</dd><dt>Prompt file</dt><dd>${esc(a.file)}</dd></dl><h4 style="font-size:14px;margin:0 0 8px">Copy-paste system prompt</h4><div class="prompt-box">${esc(a.system_prompt)}</div><div style="margin-top:12px;display:flex;gap:8px"><button class="btn primary small" id="copyAgentPrompt" type="button">Copy full prompt</button></div>`);
+  document.getElementById("copyAgentPrompt").onclick=()=>copyText(a.system_prompt,"System prompt for "+a.id);
+}
+function recordApproval(id){
+  const t=taskById(id);if(!t)return;
+  if(!t.evidence){toast("Add an evidence/source before recording approval");return;}
+  const name=prompt("Named human approver:","");if(!name||!name.trim())return;
+  const confirmed=confirm("Confirm that a human reviewed the evidence, consent/PII status where relevant, and authorized this work?");if(!confirmed)return;
+  t.approver=name.trim();t.approvedAt=nptNow();t.status="Approved";save(`${t.id} approved by ${t.approver}`);toast("Approval recorded — a human must still perform any external action");
+}
+function downloadBackup(){
+  const blob=new Blob([JSON.stringify(state,null,2)],{type:"application/json"});const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download="CPREC_AI_Ops_Backup_"+new Date().toISOString().slice(0,10)+".json";document.body.appendChild(a);a.click();a.remove();URL.revokeObjectURL(url);toast("JSON backup downloaded");
+}
+function importBackup(file){
+  const reader=new FileReader();reader.onload=()=>{try{const data=JSON.parse(reader.result);if(!data||!Array.isArray(data.tasks))throw new Error("Invalid structure");state={version:1,tasks:data.tasks,briefs:Array.isArray(data.briefs)?data.briefs:[],activity:Array.isArray(data.activity)?data.activity:[]};addActivity("Dashboard restored from a JSON backup",false);save();toast("Backup restored");}catch(e){toast("Import failed: not a valid CPREC dashboard backup");}};reader.readAsText(file);
+}
+
+function init(){
+  document.getElementById("todayLabel").textContent="NPT · "+nptNow();
+  document.getElementById("briefDate").value=new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Kathmandu",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date());
+  document.querySelectorAll(".tab").forEach(b=>b.addEventListener("click",()=>showView(b.dataset.view)));
+  document.querySelectorAll("[data-goto]").forEach(b=>b.addEventListener("click",()=>showView(b.dataset.goto)));
+  document.getElementById("agentSearch").addEventListener("input",renderAgents);
+  ["taskSearch","agentFilter","priorityFilter"].forEach(id=>document.getElementById(id).addEventListener("input",renderBoard));
+  ["quickAddBtn","addTaskBtn"].forEach(id=>document.getElementById(id).addEventListener("click",openTaskForm));
+  document.getElementById("modalClose").addEventListener("click",closeModal);
+  document.getElementById("modalBackdrop").addEventListener("click",e=>{if(e.target.id==="modalBackdrop")closeModal();});
+  document.addEventListener("keydown",e=>{if(e.key==="Escape")closeModal();});
+  document.addEventListener("click",e=>{
+    const d=e.target.closest("[data-agent-detail]"),c=e.target.closest("[data-agent-copy]"),td=e.target.closest("[data-task-detail]"),ga=e.target.closest("[data-goto-approvals]"),ap=e.target.closest("[data-approve]"),rv=e.target.closest("[data-revise]"),bv=e.target.closest("[data-brief-view]"),bc=e.target.closest("[data-brief-copy]");
+    if(d)openAgentDetail(d.dataset.agentDetail);
+    if(c){const a=AGENT_DATA.agents.find(x=>x.id===c.dataset.agentCopy);if(a)copyText(a.system_prompt,"System prompt for "+a.id);}
+    if(td)openTaskDetail(td.dataset.taskDetail);
+    if(ga)showView("approvals");
+    if(ap)recordApproval(ap.dataset.approve);
+    if(rv){const t=taskById(rv.dataset.revise);if(t){t.status="Draft";t.approver="";t.approvedAt="";save(`${t.id} returned to Draft`);}}
+    if(bv){const b=(state.briefs||[]).find(x=>x.id===bv.dataset.briefView);if(b){currentBrief=b.text;document.getElementById("briefPreview").textContent=b.text;showView("brief");}}
+    if(bc){const b=(state.briefs||[]).find(x=>x.id===bc.dataset.briefCopy);if(b)copyText(b.text,"Daily brief");}
+  });
+  document.addEventListener("change",e=>{
+    if(e.target.matches("[data-status]")){const t=taskById(e.target.dataset.status);if(t){const old=t.status;t.status=e.target.value;save(`${t.id}: ${old} → ${t.status}`);}}
+    if(e.target.id==="importFile"&&e.target.files[0]){importBackup(e.target.files[0]);e.target.value="";}
+  });
+  document.getElementById("briefForm").addEventListener("input",updateBriefPreview);
+  document.getElementById("briefForm").addEventListener("submit",e=>{e.preventDefault();const data=readBriefForm();const text=briefText(data);const b={id:uid("BRF"),date:data.date,by:data.by,at:new Date().toISOString(),text};state.briefs=state.briefs||[];state.briefs.unshift(b);currentBrief=text;document.getElementById("briefPreview").textContent=text;save(`Saved daily brief for ${data.date}`);toast("Daily brief saved locally");});
+  document.getElementById("copyBriefBtn").addEventListener("click",()=>copyText(currentBrief||briefText(readBriefForm()),"Daily brief"));
+  document.getElementById("generateBriefBtn").addEventListener("click",()=>{
+    const active=state.tasks.filter(t=>!["Approved","Published/Sent","Archived"].includes(t.status));
+    document.getElementById("briefPriorities").value=active.filter(t=>t.priority==="P0"||t.priority==="P1").slice(0,3).map(t=>`${t.priority} · ${t.title} (${t.owner||"owner needed"})`).join("\n");
+    document.getElementById("briefDecisions").value=active.filter(t=>["Human Review","Blocked","Needs Field Confirmation","Escalated"].includes(t.status)).slice(0,5).map(t=>`${t.id}: ${t.nextAction||"Decision needed"}`).join("\n");
+    document.getElementById("briefApprovals").value=active.filter(t=>t.level!=="Green").slice(0,8).map(t=>`${t.level} · ${t.id} · ${t.status} · ${t.title}`).join("\n");
+    document.getElementById("briefBlockers").value=active.filter(t=>["Blocked","Needs Field Confirmation"].includes(t.status)).map(t=>`${t.id}: ${t.notes||"Evidence needed"}`).join("\n");
+    document.getElementById("briefSources").value="Auto-filled from local dashboard; verify against source register before use.";
+    updateBriefPreview();toast("Brief auto-filled from current tasks — verify before sharing");
+  });
+  ["exportBtn","exportBtn2"].forEach(id=>document.getElementById(id).addEventListener("click",downloadBackup));
+  ["importBtn","importBtn2"].forEach(id=>document.getElementById(id).addEventListener("click",()=>document.getElementById("importFile").click()));
+  document.getElementById("resetBtn").addEventListener("click",()=>{if(confirm("Replace current dashboard data with the original sample data? Export a backup first if needed.")){state=seedState();save("Dashboard reset to sample data");toast("Sample data restored");}});
+  renderStatic();render();
+}
+document.addEventListener("DOMContentLoaded",init);
+</script>
+</body>
+</html>

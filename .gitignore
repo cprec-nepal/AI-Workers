@@ -1,0 +1,37 @@
+# Local secrets and environment files
+.env
+.env.*
+*.key
+*.pem
+*.p12
+*.pfx
+*credentials*
+credentials.*
+
+# Private indexes, exports, and browser backups
+GOOGLE_DRIVE_INDEX.md
+CPREC_AI_Ops_Backup_*.json
+*_backup.json
+*.zip
+
+# Generated Office deliverables and build artifacts
+docx/
+spreadsheets/
+*.docx
+*.xlsx
+dist/
+build/
+*.pyc
+__pycache__/
+.dashboard_check.js
+
+# Python environments
+.venv/
+venv/
+
+# OS / editor files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.swp
