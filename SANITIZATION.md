@@ -3,7 +3,7 @@
 **Repository:** CPREC Nepal AI Operations Source  
 **Prepared:** 11 December 2026  
 **Intended visibility:** Private GitHub repository  
-**Remote:** `https://github.com/cprec-nepal/Work-Agents.git`
+**Remote:** `https://github.com/cprec-nepal/AI-Workers.git`
 
 ---
 

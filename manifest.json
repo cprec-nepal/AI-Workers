@@ -3,7 +3,7 @@
   "version": "1.0.2",
   "date": "2026-12-11",
   "visibility": "private-recommended",
-  "github_remote": "https://github.com/cprec-nepal/Work-Agents.git",
+  "github_remote": "https://github.com/cprec-nepal/AI-Workers.git",
   "remote_configured": true,
   "authentication": "handled by user outside this workspace",
   "agent_count": 10,
@@ -35,6 +35,7 @@
       "SANITIZATION.md",
       "SECURITY.md",
       "PUSH_COMMANDS.md",
+      "BACKUP_SOP.md",
       ".gitignore"
     ],
     "github_automation": []
